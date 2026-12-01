@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import logging
 from typing import Any
 
 import voluptuous as vol
@@ -12,6 +13,8 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import HomeAppApi, HomeAppAuthError, HomeAppError
 from .const import CONF_TOKEN, CONF_URL, DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class HomeAppConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -26,7 +29,9 @@ class HomeAppConfigFlow(ConfigFlow, domain=DOMAIN):
             me = await api.me()
         except HomeAppAuthError:
             return None, "invalid_auth"
-        except HomeAppError:
+        except HomeAppError as err:
+            # Shows up in Settings -> System -> Logs, so the real reason is visible.
+            _LOGGER.warning("Could not reach the home app at %s: %s", url, err)
             return None, "cannot_connect"
         if "ha:read" not in me["permissions"] and "*" not in me["permissions"]:
             return None, "missing_scope"
