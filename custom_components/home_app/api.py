@@ -45,7 +45,8 @@ class HomeAppApi:
                 return None
         # A timeout is not a ClientError in aiohttp; without catching it the setup dialog hangs.
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise HomeAppError(f"{method} {path}: {err or 'timeout'}") from err
+            # str(TimeoutError()) is empty, so always name the error type.
+            raise HomeAppError(f"{method} {path}: {type(err).__name__} {err}".rstrip()) from err
 
     async def me(self) -> dict[str, Any]:
         return await self._request("GET", "/me")
