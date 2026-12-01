@@ -43,7 +43,7 @@ async def async_setup_entry(
     # New projects in the app become new lists here without reloading the integration.
     @callback
     def add_new_lists() -> None:
-        new = [list_id for list_id in coordinator.data if list_id not in known]
+        new = [list_id for list_id in coordinator.data.lists if list_id not in known]
         known.update(new)
         if new:
             async_add_entities(HomeAppTodoList(coordinator, list_id) for list_id in new)
@@ -68,21 +68,21 @@ class HomeAppTodoList(CoordinatorEntity[HomeAppCoordinator], TodoListEntity):
             manufacturer="home",
             entry_type=DeviceEntryType.SERVICE,
         )
-        details = coordinator.data[list_id].details
+        details = coordinator.data.lists[list_id].details
         self._attr_supported_features = BASIC_FEATURES | (DETAIL_FEATURES if details else 0)
 
     @property
     def name(self) -> str:
-        return self.coordinator.data[self._list_id].name
+        return self.coordinator.data.lists[self._list_id].name
 
     @property
     def available(self) -> bool:
         # A deleted project's list stays around as unavailable until you remove it.
-        return super().available and self._list_id in self.coordinator.data
+        return super().available and self._list_id in self.coordinator.data.lists
 
     @property
     def todo_items(self) -> list[TodoItem] | None:
-        data = self.coordinator.data.get(self._list_id)
+        data = self.coordinator.data.lists.get(self._list_id)
         if data is None:
             return None
         return [

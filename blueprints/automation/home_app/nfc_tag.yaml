@@ -1,0 +1,56 @@
+blueprint:
+  name: home - NFC-Tag löst etwas aus
+  description: >
+    Scannt die Home-Assistant-App einen NFC-Tag, drückt diese Automation einen Knopf der
+    home-Integration (z.B. „Müll raus“ abhaken). Den Tag legst du in HA unter
+    Einstellungen > Bereiche & Zonen > Tags an. So passiert alles im Hintergrund,
+    ohne dass sich auf dem Handy etwas öffnet.
+  domain: automation
+  source_url: https://github.com/Lolevel/home-ha/blob/main/blueprints/automation/home_app/nfc_tag.yaml
+  input:
+    tag:
+      name: Tag
+      selector:
+        text:
+    button:
+      name: Auslöser aus home
+      selector:
+        entity:
+          filter:
+            - integration: home_app
+              domain: button
+    notify:
+      name: Antwort aufs Handy (optional)
+      description: >
+        Benachrichtigungsdienst ohne "notify.", z.B. mobile_app_pixel. Leer lassen für keine Antwort.
+      default: ''
+      selector:
+        text:
+
+mode: queued
+
+triggers:
+  - trigger: tag
+    tag_id: !input tag
+
+variables:
+  notify: !input notify
+
+actions:
+  # Listen for the app's answer while the button is pressed, so the answer is not missed.
+  - parallel:
+      - if: '{{ notify | length > 0 }}'
+        then:
+          - wait_for_trigger:
+              - trigger: event
+                event_type: home_app_trigger_ran
+            timeout: '00:00:20'
+          - if: '{{ wait.trigger is not none }}'
+            then:
+              - action: 'notify.{{ notify }}'
+                data:
+                  title: '{{ wait.trigger.event.data.name }}'
+                  message: '{{ wait.trigger.event.data.message }}'
+      - action: button.press
+        target:
+          entity_id: !input button

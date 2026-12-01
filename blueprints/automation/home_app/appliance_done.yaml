@@ -1,0 +1,84 @@
+blueprint:
+  name: home - Gerät fertig (Waschmaschine, Trockner, Spülmaschine)
+  description: >
+    Erkennt am Stromverbrauch einer smarten Steckdose, dass ein Gerät fertig ist, und drückt
+    dann einen Knopf der home-Integration, z.B. „Waschmaschine fertig“, der die Aufgabe
+    „Wäsche aufhängen“ anlegt und nachhakt, bis sie erledigt ist.
+
+    Ablauf: Das Gerät läuft, sobald es einige Minuten mehr als die Laufleistung zieht.
+    Fertig ist es, wenn es danach lange genug unter der Ruheleistung bleibt.
+    Waschmaschinen machen zwischendurch Pausen (Einweichen, Abpumpen), deshalb ist die
+    Ruhezeit großzügig.
+  domain: automation
+  source_url: https://github.com/Lolevel/home-ha/blob/main/blueprints/automation/home_app/appliance_done.yaml
+  input:
+    power:
+      name: Leistung der Steckdose
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: power
+    button:
+      name: Auslöser aus home
+      selector:
+        entity:
+          filter:
+            - integration: home_app
+              domain: button
+    running_watts:
+      name: Läuft ab (Watt)
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 500
+          unit_of_measurement: W
+    running_minutes:
+      name: So lange über der Laufleistung, bis es als gestartet gilt
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: min
+    idle_watts:
+      name: Ruhe unter (Watt)
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: W
+    idle_minutes:
+      name: So lange in Ruhe, bis es als fertig gilt
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: min
+
+# One run at a time: a second start while waiting would only restart the wait.
+mode: single
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input power
+    above: !input running_watts
+    for:
+      minutes: !input running_minutes
+
+actions:
+  - wait_for_trigger:
+      - trigger: numeric_state
+        entity_id: !input power
+        below: !input idle_watts
+        for:
+          minutes: !input idle_minutes
+    # Nothing runs for more than six hours; if it does, the plug probably lost connection.
+    timeout: '06:00:00'
+    continue_on_timeout: false
+  - action: button.press
+    target:
+      entity_id: !input button

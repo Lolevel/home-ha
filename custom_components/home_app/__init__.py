@@ -10,7 +10,7 @@ from .api import HomeAppApi
 from .const import CONF_TOKEN, CONF_URL
 from .coordinator import HomeAppConfigEntry, HomeAppCoordinator
 
-PLATFORMS = [Platform.TODO]
+PLATFORMS = [Platform.BUTTON, Platform.TODO]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HomeAppConfigEntry) -> bool:

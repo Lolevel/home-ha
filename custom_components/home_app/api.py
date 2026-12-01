@@ -63,5 +63,11 @@ class HomeAppApi:
     async def update(self, list_id: str, uid: str, item: dict[str, Any]) -> None:
         await self._request("PATCH", f"/ha/todo/{quote(list_id, safe='')}/{quote(uid, safe='')}", item)
 
+    async def triggers(self) -> list[dict[str, Any]]:
+        return (await self._request("GET", "/triggers"))["triggers"]
+
+    async def run_trigger(self, slug: str) -> dict[str, Any]:
+        return await self._request("POST", f"/triggers/{quote(slug, safe='')}")
+
     async def delete(self, list_id: str, uid: str) -> None:
         await self._request("DELETE", f"/ha/todo/{quote(list_id, safe='')}/{quote(uid, safe='')}")
