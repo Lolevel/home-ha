@@ -1,0 +1,25 @@
+{
+	"config": {
+		"step": {
+			"user": {
+				"title": "home verbinden",
+				"description": "Adresse deiner home-App, z.B. https://home.example.com. Den Token legst du in der App unter Einstellungen an: ha:read plus die Listen, die du willst (Aufgaben, Küche).",
+				"data": { "url": "Adresse der App", "token": "API-Token" }
+			},
+			"reauth_confirm": {
+				"title": "Neuer Token für home",
+				"data": { "token": "API-Token" }
+			}
+		},
+		"error": {
+			"cannot_connect": "App nicht erreichbar. Stimmt die Adresse?",
+			"invalid_auth": "Der Token ist ungültig.",
+			"missing_scope": "Der Token braucht die Berechtigung ha:read.",
+			"unknown": "Unerwarteter Fehler."
+		},
+		"abort": {
+			"already_configured": "Dieses Konto ist schon verbunden.",
+			"reauth_successful": "Token aktualisiert."
+		}
+	}
+}

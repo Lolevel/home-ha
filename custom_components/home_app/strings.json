@@ -1,0 +1,25 @@
+{
+	"config": {
+		"step": {
+			"user": {
+				"title": "Connect home",
+				"description": "Address of your home app, e.g. https://home.example.com. Create the token in the app under Settings with ha:read plus the lists you want (tasks, pantry).",
+				"data": { "url": "App URL", "token": "API token" }
+			},
+			"reauth_confirm": {
+				"title": "New token for home",
+				"data": { "token": "API token" }
+			}
+		},
+		"error": {
+			"cannot_connect": "Could not reach the app. Check the URL.",
+			"invalid_auth": "The token is not valid.",
+			"missing_scope": "The token needs the scope ha:read.",
+			"unknown": "Unexpected error."
+		},
+		"abort": {
+			"already_configured": "This account is already connected.",
+			"reauth_successful": "Token updated."
+		}
+	}
+}

@@ -1,0 +1,87 @@
+# Home Assistant package for the "home" app.
+# Replace https://home.example.com below with the address of your app.
+#
+# 1. configuration.yaml:   homeassistant: { packages: !include_dir_named packages }
+# 2. secrets.yaml:         home_app_auth: "Bearer home_xxx"
+#    Token from the app (Settings -> API-Tokens) with the scopes
+#    ha:read, tasks:read, tasks:write, pantry:read, pantry:write
+
+rest:
+  - resource: https://home.example.com/api/v1/ha/summary
+    headers:
+      Authorization: !secret home_app_auth
+    scan_interval: 300
+    sensor:
+      - name: 'Aufgaben heute'
+        unique_id: home_app_tasks_today
+        icon: mdi:checkbox-marked-circle-outline
+        value_template: '{{ value_json.tasks.dueToday + value_json.tasks.overdue }}'
+        json_attributes_path: '$.tasks'
+        json_attributes: [inbox, overdue, dueToday, doneToday, open, now]
+      - name: 'Aufgaben Inbox'
+        unique_id: home_app_tasks_inbox
+        icon: mdi:inbox
+        value_template: '{{ value_json.tasks.inbox }}'
+      - name: 'Bald essen'
+        unique_id: home_app_eat_soon
+        icon: mdi:fridge-alert-outline
+        value_template: '{{ value_json.pantry.eatSoon | count }}'
+        json_attributes_path: '$.pantry'
+        json_attributes: [eatSoon, expired, stocked]
+      - name: 'Einkaufsliste'
+        unique_id: home_app_shopping
+        icon: mdi:cart-outline
+        value_template: '{{ value_json.pantry.shoppingOpen }}'
+
+rest_command:
+  # Plain text goes through the same parsers as the input fields in the app.
+  home_app_add_task:
+    url: https://home.example.com/api/v1/tasks
+    method: POST
+    headers:
+      Authorization: !secret home_app_auth
+    content_type: application/json
+    payload: '{"text": {{ text | tojson }}}'
+  home_app_add_groceries:
+    url: https://home.example.com/api/v1/pantry/items
+    method: POST
+    headers:
+      Authorization: !secret home_app_auth
+    content_type: application/json
+    payload: '{"text": {{ text | tojson }}}'
+  home_app_add_shopping:
+    url: https://home.example.com/api/v1/pantry/shopping
+    method: POST
+    headers:
+      Authorization: !secret home_app_auth
+    content_type: application/json
+    payload: '{"text": {{ text | tojson }}}'
+
+intent_script:
+  HomeAppAddTask:
+    action:
+      - action: rest_command.home_app_add_task
+        data:
+          text: '{{ text }}'
+    speech:
+      text: 'Notiert: {{ text }}'
+  HomeAppAddGroceries:
+    action:
+      - action: rest_command.home_app_add_groceries
+        data:
+          text: '{{ text }}'
+    speech:
+      text: 'Eingetragen: {{ text }}'
+  HomeAppAddShopping:
+    action:
+      - action: rest_command.home_app_add_shopping
+        data:
+          text: '{{ text }}'
+    speech:
+      text: 'Steht auf der Liste: {{ text }}'
+  HomeAppEatSoon:
+    speech:
+      text: >
+        {% set items = state_attr('sensor.bald_essen', 'eatSoon') or [] %}
+        {% if items | count == 0 %}Gerade muss nichts dringend weg.
+        {% else %}Bald essen: {{ items | map(attribute='name') | join(', ') }}.{% endif %}

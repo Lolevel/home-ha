@@ -1,0 +1,29 @@
+# Voice commands for the "home" app.
+# Copy to <config>/custom_sentences/de/ in Home Assistant.
+# Adding to lists ("Füge Milch zur Einkaufsliste hinzu") works natively through the home_app integration.
+language: 'de'
+intents:
+  HomeAppAddTask:
+    data:
+      - sentences:
+          - 'erinnere mich [daran] {text}'
+          - '(notier|notiere|schreib auf) {text}'
+          - 'neue aufgabe {text}'
+  HomeAppAddGroceries:
+    data:
+      - sentences:
+          - 'ich (habe|hab) {text} gekauft'
+          - '(trag|trage) {text} in die küche ein'
+  HomeAppAddShopping:
+    data:
+      - sentences:
+          - 'wir brauchen {text}'
+  HomeAppEatSoon:
+    data:
+      - sentences:
+          - 'was muss ich bald essen'
+          - 'was läuft bald ab'
+          - 'was muss weg'
+lists:
+  text:
+    wildcard: true

@@ -1,0 +1,11 @@
+{
+	"domain": "home_app",
+	"name": "home",
+	"codeowners": ["@Lolevel"],
+	"config_flow": true,
+	"documentation": "https://github.com/Lolevel/home",
+	"integration_type": "service",
+	"iot_class": "cloud_polling",
+	"requirements": [],
+	"version": "0.1.1"
+}
